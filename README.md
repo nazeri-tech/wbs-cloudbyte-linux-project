@@ -33,14 +33,14 @@ Built the core of the server: four groups (`engineering`, `marketing`,
 
 ### Verification
 
-`01-verify.sh` checks the groups, users, directories and setup
+`01-verify-foundations.sh` checks the groups, users, directories and setup
 log in one go. Run it on the VM with:
 
     # Track 1 (Vagrant): repo is mounted at /vagrant
-    bash /vagrant/01-verify.sh
+    bash /vagrant/01-verify-foundations.sh
 
     # Track 2 (Lima): repo is mounted at /host inside the VM
-    bash /host/01-verify.sh
+    bash /host/01-verify-foundations.sh
 
 ## Section 2: File Management and Permissions
 
@@ -59,11 +59,67 @@ A permissions test report records what was attempted and what happened.
 
 ### Verification
 
-`02-verify.sh` checks the team folders, the dropbox, the sample
+`02-verify-permissions.sh` checks the team folders, the dropbox, the sample
 files, and setgid propagation. Run it on the VM with:
 
     # Track 1 (Vagrant): repo is mounted at /vagrant
-    bash /vagrant/02-verify.sh
+    bash /vagrant/02-verify-permissions.sh
 
     # Track 2 (Lima): repo is mounted at /host inside the VM
-    bash /host/02-verify.sh
+    bash /host/02-verify-permissions.sh
+
+## Section 3: User Onboarding Automation
+
+Automated new-hire onboarding with `scripts/03-onboard-user.sh`. The script
+creates a user, sets a temporary password, adds them to a team group and
+forces a password change on first login. It runs interactively or in
+batch mode from a CSV file, and it is safe to re-run: existing users are
+skipped. A dry-run mode previews what would happen without touching the
+user database.
+
+### Usage
+
+| Command | What it does |
+|---|---|
+| `sudo bash scripts/onboard-user.sh` | Prompts for username, group and full name |
+| `sudo bash scripts/onboard-user.sh --csv data/new-hires.csv` | Onboards every row of the CSV |
+| `sudo bash scripts/onboard-user.sh --dry-run` | Prints what would be created, changes nothing |
+| `sudo bash scripts/onboard-user.sh --csv FILE --dry-run` | Previews a whole batch (flags work in any order) |
+| `sudo bash scripts/onboard-user.sh --help` | Prints the usage lines |
+
+### CSV format
+
+`data/new-hires.csv` has a header row and one row per new hire. The
+columns map to the three arguments of `create_user`:
+
+    username,group,fullname
+    testuser1,engineering,Test User One
+    testuser2,marketing,Test User Two
+    testuser3,operations,Test User Three
+
+### Behaviour
+
+- **Missing group:** the row fails with an error, and the batch carries on.
+- **Existing user:** the row is skipped with a `Skip:` message.
+- **Temporary password:** set from the `TEMP_PASSWORD` constant, and `chage -d 0` forces a change at first login.
+- **Root required:** the script exits with an error if not run via `sudo`.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success (all rows created or skipped), or `--help` shown |
+| `1` | Not run as root, or unknown argument |
+| `3` | CSV file not found |
+| `4` | CSV run finished, but at least one row failed |
+
+### Verification
+
+`03-verify-onboarding.sh` checks the onboarding results on the VM. Run it
+with:
+
+    # Track 1 (Vagrant): repo is mounted at /vagrant
+    bash /vagrant/03-verify-onboarding.sh
+
+    # Track 2 (Lima): repo is mounted at /host inside the VM
+    bash /host/03-verify-onboarding.sh
