@@ -7,17 +7,24 @@
 # Usage: sudo bash onboard-user.sh                       # interactive
 # Usage: sudo bash onboard-user.sh --csv path/to/new-hires.csv
 # Usage: sudo bash onboard-user.sh --dry-run             # combinable
+# Usage: sudo bash onboard-user.sh --log                 # audit trail, combinable
 
 set -eo pipefail
 
+# --- Sudo guard -----------------------------------------------------------
 if [ "$EUID" -ne 0 ]; then
     echo "Error: this script must be run as root."
     echo "Try: sudo bash $0 $*"
     exit 1
 fi
 
+# --- Constants ------------------------------------------------------------
 TEMP_PASSWORD="ChangeMe123!"
+LOG_FILE="/var/log/cloudbyte-onboarding.log"
+
+# --- Argument parsing ----------------------------------------------------
 DRY_RUN=false
+LOG=false
 CSV_FILE=""
 
 while [ $# -gt 0 ]; do
@@ -28,6 +35,10 @@ while [ $# -gt 0 ]; do
             ;;
         --dry-run)
             DRY_RUN=true
+            shift
+            ;;
+        --log)
+            LOG=true
             shift
             ;;
         -h|--help)
@@ -41,6 +52,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+# --- Functions ------------------------------------------------------------
 create_user() {
     local username="$1"
     local group="$2"
@@ -66,9 +78,15 @@ create_user() {
     usermod -aG "$group" "$username"
     chage -d 0 "$username"
 
+    if [ "$LOG" = true ]; then
+        printf '%s  created  %s  %s\n' \
+            "$(date '+%Y-%m-%d %H:%M:%S')" "$username" "$group" >> "$LOG_FILE"
+    fi
+
     echo "Created $username in group $group with temp password (must change on first login)."
 }
 
+# --- Main: dispatch -------------------------------------------------------
 if [ -n "$CSV_FILE" ]; then
     if [ ! -f "$CSV_FILE" ]; then
         echo "Error: CSV file '$CSV_FILE' not found."
