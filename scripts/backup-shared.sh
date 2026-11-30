@@ -20,11 +20,23 @@ SOURCE=/shared
 BACKUP_DIR=/shared/backups
 ARCHIVE="$BACKUP_DIR/cloudbyte-shared-$(date +%F).tar.gz"
 
+# --- Cleanup --------------------------------------------------------------
+cleanup() {
+    if [ -f "$ARCHIVE" ]; then
+        rm -f "$ARCHIVE"
+        echo "Cleanup: removed partial archive $ARCHIVE" >&2
+    fi
+}
+
+trap cleanup EXIT ERR INT
+
 # --- Run the backup ------------------------------------------------------
 echo "Backup: archiving $SOURCE to $ARCHIVE ..."
 
 tar -czf "$ARCHIVE" \
     --exclude="$BACKUP_DIR" \
     "$SOURCE"
+
+trap - EXIT ERR INT
 
 echo "Backup: complete. $(du -h "$ARCHIVE" | cut -f1) written to $ARCHIVE"
