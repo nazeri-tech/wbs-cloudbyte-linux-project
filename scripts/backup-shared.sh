@@ -40,3 +40,5 @@ tar -czf "$ARCHIVE" \
 trap - EXIT ERR INT
 
 echo "Backup: complete. $(du -h "$ARCHIVE" | cut -f1) written to $ARCHIVE"
+
+# 0 2 * * * /host/scripts/backup-shared.sh >> /var/log/cloudbyte-backup.log 2>&1
