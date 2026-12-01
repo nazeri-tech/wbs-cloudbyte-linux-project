@@ -1,0 +1,1 @@
+0 3 * * 0 /host/scripts/cleanup-backups.sh >> /var/log/cloudbyte-cleanup.log 2>&1

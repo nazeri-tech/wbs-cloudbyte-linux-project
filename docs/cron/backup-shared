@@ -1,0 +1,1 @@
+0 2 * * * /host/scripts/backup-shared.sh >> /var/log/cloudbyte-backup.log 2>&1
