@@ -1,0 +1,71 @@
+CloudByte differences log: local VM vs EC2 deployment
+Author: Nazeri
+Drafted: 2026-12-02
+
+1. DEFAULT USER
+The default user is "ec2-user" with home "/home/ec2-user", which means every cron path now
+starts with "/home/ec2-user/..." instead of "/vagrant/..." or "/host/...". Keep each entry in
+the form "Observation:" plus "Implication:".
+
+2. HOME DIRECTORY
+Observation:
+"pwd" returns "/home/ec2-user", not "/host".
+
+Implication: Every absolute path in a script or cron entry under the old home must be
+             rewritten. The onboarded users' "/home/<name>" directories are untouched.
+
+3. NO SHARED MOUNT
+Observation: "df -h" shows no "/host" or "/vagrant" mount.
+
+Implication: Files no longer appear on the server automatically. Everything needs "scp"
+             (or "scp -r") plus the "/tmp/" staging step for root-owned targets.
+
+4. TIME ZONE
+Observation: "timedatectl" shows UTC, so "0 2 * * *" fires at 02:00 UTC.
+
+Implication: In Bayreuth in winter, that's 03:00 CET and 04:00 in summer (CEST).
+             Pick schedules deliberately against whose working hours matter.
+
+5. CRONIE DEFAULT STATE
+Observation: "dnf list installed cronie" returns "No matching Packages".
+
+Implication: Fresh images are minimal, so you must install and enable
+             "crond" before scheduling anything. The local VM had the
+             same gap in Section 4.
+
+6. CPU ARCHITECTURE
+Observation: "uname -m" returns "x86_64" on EC2. My local VM reported
+             "aarch64" (Lima on an ARM Mac). The operating system 
+             family is the same, Amazon Linux 2023.
+
+Implication: The bash scripts, CSV and commands ported over unchanged,
+             because they are plain text and not compiled. Anything
+             architecture-specific, such as compiled binaries or 
+             container images, would have to be rebuilt or pulled for
+             "x86_64". This matters for later sections that use Docker
+             or prebuilt packages.
+
+7. CRON SCRIPT PATHS
+Observation: The cron entries from Section 4 pointed at the VM's repo
+             mount ("/vagrant/scripts/..." or "/host/scripts/..."). Those
+             paths do not exist on EC2, so the entries were rewritten
+             to "/home/ec2-user/cloud-course/linux-project/scripts/..."
+
+Implication: A stale path fails quietly. crond still fires the job on
+             schedule, but "sh" cannot find the script. The only trace
+             is a "No such file or directory" line in
+             "/var/log/cloudbyte-backup.log", and "/shared/backups/"
+             stays empty. Every "cron" entry must be re-pathed and
+             tested once by hand with its absolute path.
+
+8. BACKUP FILE OWNERSHIP (SETGID)
+Observation: After the first backup run on EC2, the tarball in
+             "/shared/backups/" was owned "root:admins" and not 
+             "root:root".
+
+Implication: This is the "setgid bit (mode 2770)" on "/shared/backups/"
+             working as designed: new files inherit the directory's
+             group. Admins can read the backups without "sudo" tricks.
+             If the directory is ever recreated without the setgid bit,
+             new tarballs will fall back to the creator's primary group
+             and admins may lose access.
