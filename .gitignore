@@ -6,7 +6,7 @@ Thumbs.db
 Desktop.ini
 
 # Editor swap and project files
-*.swp
+*.swp # for example vim swap files
 *~
 .vscode/
 .idea/
