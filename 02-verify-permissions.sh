@@ -1,5 +1,5 @@
 #!/bin/bash
-# verify-permissions.sh: CloudByte Section 2 self-check
+# 02-verify-permissions.sh: CloudByte Section 2 self-check
 
 PASS=0
 FAIL=0

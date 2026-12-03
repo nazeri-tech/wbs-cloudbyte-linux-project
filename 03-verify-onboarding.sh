@@ -1,5 +1,5 @@
 #!/bin/bash
-# verify-onboarding.sh: CloudByte Section 3 self-check
+# 03-verify-onboarding.sh: CloudByte Section 3 self-check
 
 # Adjust these two lines if your layout differs.
 # Vagrant default:

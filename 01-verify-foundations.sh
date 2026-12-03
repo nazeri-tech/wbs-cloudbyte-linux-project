@@ -1,5 +1,5 @@
 #!/bin/bash
-# verify-foundations.sh: CloudByte Server Foundations self-check
+# 01-verify-foundations.sh: CloudByte Server Foundations self-check
 
 # Resolve the script's own directory so repo-relative checks (like the
 # setup log on the host) work no matter where the script is invoked from.

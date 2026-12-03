@@ -1,10 +1,10 @@
 #!/bin/bash
-# verify-ec2.sh: CloudByte Section 6 self-check (runs on EC2)
+# 06-verify-ec2.sh: CloudByte Section 6 self-check (runs on EC2)
 # Author:  Nazeri
 # Created: 02.12.2026
 # Purpose: Test every Section 6 deliverable on the EC2 instance:
 #          users, groups, directories, docs, scripts, cron, differences-log.
-# Usage:   bash verify-ec2.sh
+# Usage:   bash 06-verify-ec2.sh
 
 # REPO_DIR is the symmetric path used on both host and EC2.
 # Override the default by exporting REPO_DIR before running.
@@ -103,9 +103,9 @@ check "test -f \"$REPO_DIR/data/cloudbyte-users.csv\" && \
        [ \"\$(tail -n +2 \"$REPO_DIR/data/cloudbyte-users.csv\" | wc -l)\" -ge 12 ]" \
       "data/cloudbyte-users.csv has at least 12 data rows"
 
-# --- verify-ec2.sh self-check -------------------------------------------
+# --- 06-verify-ec2.sh self-check -------------------------------------------
 check "test -f \"$REPO_DIR/06-verify-ec2.sh\"" \
-      "verify-ec2.sh exists at repo root (self-check)"
+      "06-verify-ec2.sh exists at repo root (self-check)"
 
 # --- Cron entries -------------------------------------------------------
 check "sudo crontab -l 2>/dev/null | grep -q backup-shared.sh" \

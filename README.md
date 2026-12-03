@@ -143,15 +143,15 @@ without deleting anything. Root cron drives both.
 
 ### Verification
 
-`verify-backup.sh` walks the backup directory, both scripts, and the
+`03-verify-backup.sh` walks the backup directory, both scripts, and the
 crontab in one go and prints a ✅ or ❌ for each requirement. Run it on
 the VM with:
 
     # Vagrant: repo is mounted at /vagrant
-    bash /vagrant/verify-backup.sh
+    bash /vagrant/04-verify-backup.sh
 
     # Lima: repo is mounted at /host inside the VM
-    bash /host/verify-backup.sh
+    bash /host/04-verify-backup.sh
 
 ## Section 6: EC2 Deployment
 

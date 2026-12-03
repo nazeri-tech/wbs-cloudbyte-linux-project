@@ -142,6 +142,8 @@ them after any change.
 | `02-verify-permissions.sh` | Team folders, dropbox, sample files and setgid propagation |
 | `03-verify-onboarding.sh` | Onboarding results |
 | `04-verify-backups.sh` | Backup pipeline (placeholder name, replace with yours) |
+| `06-verify-ec2.sh` | Users, groups, directories, docs, scripts, cron and differences-log |
+| `07-verify-logs.sh` | both scripts present and runnable, a generated log carrying every severity, a report with all three sections, and the hourly cron entry |
 
 Run them with `bash /host/<script>` (Lima) or `bash /vagrant/<script>`
 (Vagrant).
